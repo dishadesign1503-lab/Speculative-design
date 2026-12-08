@@ -74,3 +74,10 @@ button { font: inherit; color: inherit; }
 .c-blue   { --c: var(--blue);   --on-c: var(--paper); }
 .c-yellow { --c: var(--yellow); --on-c: var(--ink); }
 .c-red    { --c: var(--red);    --on-c: var(--paper); }
+
+@font-face {
+  font-family: "Homemade Apple";
+  src: url("fonts/homemade-apple-latin-400-normal.woff2") format("woff2");
+  font-weight: 400; font-display: swap;
+}
+:root { --hand: "Homemade Apple", "Segoe Script", "Bradley Hand", cursive; }
