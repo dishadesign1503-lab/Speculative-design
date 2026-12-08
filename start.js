@@ -21,6 +21,26 @@ function openBrowser(url) {
   spawn(cmd, args, { stdio: "ignore", detached: true }).unref();
 }
 
+// A fresh tunnel name takes a few seconds to appear in DNS. If a phone looks it
+// up too early, the Wi-Fi router may remember "does not exist" for many minutes.
+// So ask Cloudflare's DNS directly (bypassing the local router) until it answers.
+async function waitUntilLive(url) {
+  const host = new URL(url).hostname;
+  for (let i = 0; i < 40; i++) {
+    try {
+      const r = await fetch(`https://cloudflare-dns.com/dns-query?name=${host}&type=A`, {
+        headers: { accept: "application/dns-json" },
+      });
+      const d = await r.json();
+      if (d.Status === 0 && d.Answer && d.Answer.length) {
+        await new Promise((ok) => setTimeout(ok, 3000)); // small margin
+        return;
+      }
+    } catch (_) {}
+    await new Promise((ok) => setTimeout(ok, 1500));
+  }
+}
+
 server.listen(PORT, () => {
   const dash = `http://localhost:${PORT}/presenter`;
   console.log(`\n  THE LAST OBJECT`);
@@ -46,10 +66,14 @@ server.listen(PORT, () => {
     const m = String(buf).match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/);
     if (m && !found) {
       found = true;
-      server.setPublicUrl(m[0]);
-      console.log(`  Public game URL:     ${m[0]}`);
-      console.log(`\n  The QR code on the dashboard now points there. Keep this window open.\n`);
-      openBrowser(dash);
+      console.log(`  Tunnel created: ${m[0]}`);
+      console.log(`  Waiting until the link is reachable on the internet…`);
+      waitUntilLive(m[0]).then(() => {
+        server.setPublicUrl(m[0]);
+        console.log(`\n  Public game URL:     ${m[0]}`);
+        console.log(`  The QR code on the dashboard now points there. Keep this window open.\n`);
+        openBrowser(dash);
+      });
     }
   };
   tunnel.stdout.on("data", onData);
