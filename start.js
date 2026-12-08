@@ -43,7 +43,7 @@ async function waitUntilLive(url) {
 
 server.listen(PORT, () => {
   const dash = `http://localhost:${PORT}/presenter`;
-  console.log(`\n  THE LAST OBJECT`);
+  console.log(`\n  THE LAST PHOTOGRAPH`);
   console.log(`  Presenter dashboard: ${dash}`);
 
   const bin = findCloudflared();

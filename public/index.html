@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f2eee6">
-<title>The Last Object</title>
+<title>The Last Photograph</title>
 <link rel="stylesheet" href="base.css">
 <style>
   html, body { height: 100%; overscroll-behavior: none; }
@@ -25,7 +25,7 @@
   .land-title {
     margin: 0;
     font-weight: 800;
-    font-size: min(19vw, 104px);
+    font-size: min(12.6vw, 92px);
     line-height: .86;
     letter-spacing: -0.035em;
     text-transform: uppercase;
@@ -52,7 +52,7 @@
   .btn .arrow { font-size: 22px; letter-spacing: 0; }
   .note { min-height: 18px; margin: 12px 0 0; text-align: center; color: var(--ink-soft); font-size: 13px; }
 
-  /* a hand of four cards peeking from the table edge */
+  /* a hand of five cards peeking from the table edge */
   .hand { position: absolute; left: 50%; bottom: -78px; width: 0; height: 0; pointer-events: none; }
   .hand i {
     position: absolute; left: -48px; bottom: 0;
@@ -60,10 +60,11 @@
     background: var(--c); border: 5px solid #fff;
     transform-origin: 50% 160%;
   }
-  .hand i:nth-child(1) { transform: rotate(-21deg); }
-  .hand i:nth-child(2) { transform: rotate(-7deg); }
-  .hand i:nth-child(3) { transform: rotate(7deg); }
-  .hand i:nth-child(4) { transform: rotate(21deg); }
+  .hand i:nth-child(1) { transform: rotate(-26deg); }
+  .hand i:nth-child(2) { transform: rotate(-13deg); }
+  .hand i:nth-child(3) { transform: rotate(0deg); }
+  .hand i:nth-child(4) { transform: rotate(13deg); }
+  .hand i:nth-child(5) { transform: rotate(26deg); }
   #landing .land-bottom { margin-bottom: 120px; }
 
   /* ------------------------------------------------ card */
@@ -120,7 +121,7 @@
   .back-title {
     margin: 0; text-align: center;
     font-weight: 800; text-transform: uppercase;
-    font-size: 13.4cqw; line-height: .86; letter-spacing: -0.035em;
+    font-size: 9cqw; line-height: .86; letter-spacing: -0.035em;
   }
   .back-sub { margin: 3cqw 0 0; text-align: center; font-family: var(--serif); font-style: italic; font-size: 7cqw; line-height: 1; }
   .tap { display: flex; align-items: center; gap: 2.4cqw; font-size: 3.1cqw; }
@@ -230,23 +231,23 @@
 
 <!-- 1 · LANDING -->
 <section id="landing" class="screen" aria-label="Welcome">
-  <div class="land-top caps"><span>Speculative design</span><span>Four futures</span></div>
+  <div class="land-top caps"><span>Speculative design</span><span>Five futures</span></div>
   <div>
-    <h1 class="land-title">The<br>Last<br>Object</h1>
-    <p class="land-sub">Imagine a world without the things you take for granted.</p>
+    <h1 class="land-title">The<br>Last<br>Photograph</h1>
+    <p class="land-sub">Imagine a world where cameras stop taking photographs.</p>
   </div>
   <div class="land-bottom">
     <button class="btn" id="enter"><span>Enter the game</span><span class="arrow" aria-hidden="true">→</span></button>
     <p class="note" id="enter-note" role="status"></p>
   </div>
   <div class="hand" aria-hidden="true">
-    <i class="c-grey"></i><i class="c-blue"></i><i class="c-yellow"></i><i class="c-red"></i>
+    <i class="c-grey"></i><i class="c-blue"></i><i class="c-yellow"></i><i class="c-red"></i><i class="c-purple"></i>
   </div>
 </section>
 
 <!-- 2 · THE CARD -->
 <section id="table" class="screen" aria-label="Your card">
-  <div class="table-top caps"><span>The Last Object</span><span id="table-step">Card</span></div>
+  <div class="table-top caps"><span>The Last Photograph</span><span id="table-step">Card</span></div>
   <div class="card-wrap" id="card-wrap">
     <div class="card" id="card" role="button" tabindex="0" aria-label="Tap to flip the card">
       <div class="face face-back">
@@ -254,7 +255,7 @@
           <div class="back-top caps"><span>Speculative</span><span>Design</span></div>
           <svg class="cone" viewBox="0 0 124 120" aria-hidden="true"></svg>
           <div>
-            <h2 class="back-title">The<br>Last<br>Object</h2>
+            <h2 class="back-title">The<br>Last<br>Photograph</h2>
             <p class="back-sub">Flip to discover your future.</p>
           </div>
           <div class="tap caps">Tap to flip</div>
@@ -265,7 +266,7 @@
         <div class="panel">
           <span class="corner tl" data-num></span>
           <span class="corner br" data-num></span>
-          <span class="side caps">The last object</span>
+          <span class="side caps">The last photograph</span>
           <div class="front-mid"><svg class="cone" viewBox="0 0 124 120" aria-hidden="true"></svg></div>
           <div class="front-meta">
             <span class="caps" data-colour></span>
@@ -282,15 +283,15 @@
 <!-- 3 · THE BLANK PAGE -->
 <section id="page" class="screen" aria-label="Write your answer">
   <div class="inner rise">
-    <div class="page-top caps"><span class="tag" id="page-tag"></span><span>The Last Object</span></div>
-    <h1 class="page-q">What if something essential disappeared from your world?</h1>
+    <div class="page-top caps"><span class="tag" id="page-tag"></span><span>The Last Photograph</span></div>
+    <h1 class="page-q">What if cameras in your world stopped capturing photographs? What would they capture instead?</h1>
     <label class="field">
-      <span class="label"><b>1.</b><span>What everyday object would disappear in your future?</span></span>
-      <textarea id="f-object" maxlength="200" rows="2" placeholder="The object…" autocomplete="off"></textarea>
+      <span class="label"><b>1.</b><span>In my world, every time a camera clicked…</span></span>
+      <textarea id="f-object" maxlength="200" rows="2" placeholder="…finish the sentence" autocomplete="off"></textarea>
     </label>
     <label class="field">
-      <span class="label"><b>2.</b><span>Why would its disappearance change everyday life?</span></span>
-      <textarea id="f-why" maxlength="1200" rows="5" placeholder="Because…"></textarea>
+      <span class="label"><b>2.</b><span>What does that change in everyday life?</span></span>
+      <textarea id="f-why" maxlength="1200" rows="5" placeholder="So…"></textarea>
     </label>
     <div class="page-foot">
       <button class="btn" id="submit" disabled><span>Submit</span><span class="arrow" aria-hidden="true">→</span></button>
@@ -302,13 +303,13 @@
 <!-- 4 · RECORDED -->
 <section id="done" class="screen" aria-label="Your answer was recorded">
   <div class="inner rise">
-    <div class="page-top caps"><span class="tag" id="done-tag"></span><span>The Last Object</span></div>
+    <div class="page-top caps"><span class="tag" id="done-tag"></span><span>The Last Photograph</span></div>
     <h1 class="done-head">Your future has been recorded.</h1>
     <p class="done-sub">Thank you for participating.</p>
     <div class="record">
-      <div class="record-row caps"><span>The object that disappeared</span><span id="rec-time"></span></div>
+      <div class="record-row caps"><span>Every time a camera clicked…</span><span id="rec-time"></span></div>
       <p class="record-object" id="rec-object"></p>
-      <span class="record-label caps">Why it changes everyday life</span>
+      <span class="record-label caps">What it changes</span>
       <p class="record-why" id="rec-why"></p>
     </div>
     <div class="done-foot caps"><span>Speculative design</span><span>One card · One answer</span></div>
@@ -322,6 +323,7 @@
     blue:   { colour: "Blue",   num: "02", word: "Plausible",  desc: "A future that could realistically happen." },
     yellow: { colour: "Yellow", num: "03", word: "Possible",   desc: "A future that could happen, even if it seems unusual." },
     red:    { colour: "Red",    num: "04", word: "Preferable", desc: "A future you might want to live in." },
+    purple: { colour: "Purple", num: "05", word: "Fantasy",    desc: "A world of its own, with no path from today." },
   };
   const KEY = "the-last-object.v1";
   const $ = (id) => document.getElementById(id);
@@ -335,12 +337,12 @@
 
   // ---------------------------------------------------------- the futures cone
   // Probable ⊂ plausible ⊂ possible, all opening from "now";
-  // preferable overlaps probable and plausible.
+  // preferable overlaps probable and plausible; fantasy floats outside them all.
   function drawCone(svg, me) {
     const c = (cls, cx, cy, r) => `<circle class="${cls === me ? "me" : ""}" cx="${cx}" cy="${cy}" r="${r}"/>`;
     svg.innerHTML =
       `<line x1="0" y1="60" x2="124" y2="60"/>` +
-      c("yellow", 66, 60, 56) + c("blue", 44, 60, 34) + c("grey", 28, 60, 18) + c("red", 50, 46, 20) +
+      c("yellow", 66, 60, 56) + c("blue", 44, 60, 34) + c("grey", 28, 60, 18) + c("red", 50, 46, 20) + c("purple", 112, 12, 6) +
       `<circle class="now" cx="10" cy="60" r="2.6"/>`;
   }
   document.querySelectorAll(".face-back .cone").forEach((s) => drawCone(s, null));

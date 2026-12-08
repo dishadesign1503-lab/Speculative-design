@@ -42,6 +42,7 @@
   --blue: #213c86;       /* plausible */
   --yellow: #e6b52c;     /* possible */
   --red: #bf4a3c;        /* preferable */
+  --purple: #4b2f86;     /* fantasy */
 
   --sans: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --serif: "Instrument Serif", "Times New Roman", serif;
@@ -74,6 +75,7 @@ button { font: inherit; color: inherit; }
 .c-blue   { --c: var(--blue);   --on-c: var(--paper); }
 .c-yellow { --c: var(--yellow); --on-c: var(--ink); }
 .c-red    { --c: var(--red);    --on-c: var(--paper); }
+.c-purple { --c: var(--purple); --on-c: var(--paper); }
 
 @font-face {
   font-family: "Homemade Apple";

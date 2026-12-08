@@ -1,8 +1,8 @@
-# THE LAST OBJECT
+# THE LAST PHOTOGRAPH
 
-*What if something essential to our everyday life disappeared?*
+*What if cameras in your world stopped capturing photographs? What would they capture instead?*
 
-A speculative design card game. Each participant scans a QR code, gets a random future card (Probable, Plausible, Possible or Preferable), flips it and writes one answer. The presenter dashboard shows the answers live, grouped by future.
+A speculative design card game. Each participant scans a QR code, gets a random future card (Probable, Plausible, Possible, Preferable or Fantasy), flips it and writes one answer. The presenter dashboard shows the answers live, grouped by future.
 
 ## One-time setup
 

@@ -1,4 +1,4 @@
-// THE LAST OBJECT — game server
+// THE LAST PHOTOGRAPH — game server
 // Zero dependencies. Serves the participant game and the presenter dashboard,
 // stores players and answers in data/session.json, and pushes live updates
 // to the dashboard with Server-Sent Events.
@@ -18,7 +18,7 @@ const PUBLIC_DIR = path.join(ROOT, "public");
 const DATA_DIR = path.join(ROOT, "data");
 const DATA_FILE = path.join(DATA_DIR, "session.json");
 
-const CATEGORIES = ["grey", "blue", "yellow", "red"];
+const CATEGORIES = ["grey", "blue", "yellow", "red", "purple"];
 const MAX_PLAYERS = 1000;
 const MAX_FIELD = 1200; // characters per answer field
 
@@ -286,7 +286,7 @@ server.setPublicUrl = (u) => { publicUrl = u.replace(/\/$/, ""); broadcast(); };
 
 if (require.main === module) {
   server.listen(PORT, () => {
-    console.log(`\n  THE LAST OBJECT is running`);
+    console.log(`\n  THE LAST PHOTOGRAPH is running`);
     console.log(`  Presenter dashboard:  http://localhost:${PORT}/presenter`);
     console.log(`  Game URL in QR code:  ${gameUrl()}${publicUrl ? "" : "   (same Wi-Fi only — run 'npm start' for a public URL)"}\n`);
   });

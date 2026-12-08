@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Last Object — Live Session</title>
+<title>The Last Photograph — Live Session</title>
 <link rel="stylesheet" href="base.css">
 <style>
   body { padding: 40px 48px 32px; min-height: 100vh; display: flex; flex-direction: column; }
@@ -42,7 +42,7 @@
 
   main {
     flex: 1;
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 20px; padding-top: 28px;
   }
   .col { display: flex; flex-direction: column; min-width: 0; }
@@ -53,7 +53,7 @@
     display: grid; grid-template-columns: 1fr auto; align-items: end;
   }
   .col-head .caps { opacity: .8; grid-column: 1 / -1; display: flex; justify-content: space-between; }
-  .col-head h2 { margin: 26px 0 0; font-weight: 800; font-size: clamp(20px, 2vw, 32px); line-height: .9; text-transform: uppercase; letter-spacing: -0.025em; }
+  .col-head h2 { margin: 26px 0 0; font-weight: 800; font-size: clamp(17px, 1.55vw, 28px); line-height: .9; text-transform: uppercase; letter-spacing: -0.025em; }
   .col-head .count { font-weight: 800; font-size: clamp(36px, 3.4vw, 56px); line-height: .8; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
   .col-head p { grid-column: 1 / -1; margin: 10px 0 0; font-family: var(--serif); font-style: italic; font-size: 17px; line-height: 1.1; }
 
@@ -102,7 +102,7 @@
   <header>
     <div>
       <div class="kicker caps"><span class="live off" id="live"></span><span id="live-label">Connecting…</span></div>
-      <h1>The Last Object <em>— Live session</em></h1>
+      <h1>The Last Photograph <em>— Live session</em></h1>
     </div>
     <div class="stats">
       <div class="stat"><div class="n" id="n-total">0</div><span class="caps">Participants</span></div>
@@ -139,6 +139,7 @@
     ["blue",   "Blue",   "02", "Plausible",  "A future that could realistically happen."],
     ["yellow", "Yellow", "03", "Possible",   "A future that could happen, even if it seems unusual."],
     ["red",    "Red",    "04", "Preferable", "A future you might want to live in."],
+    ["purple", "Purple", "05", "Fantasy",    "A world of its own, with no path from today."],
   ];
   const $ = (id) => document.getElementById(id);
   // keep the presenter key (hosted mode) on every request the dashboard makes
@@ -146,7 +147,7 @@
   const api = (p) => (key ? p + "?key=" + encodeURIComponent(key) : p);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-  // build the four columns once
+  // build the five columns once
   const cols = {};
   for (const [key, colour, num, word, desc] of FUTURES) {
     const col = el("section", "col c-" + key);
@@ -184,7 +185,7 @@
       new Date(s.startedAt).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
     for (const [key] of FUTURES) {
-      const g = s.groups[key];
+      const g = s.groups[key] || { count: 0, answers: [] };
       const c = cols[key];
       c.count.textContent = g.count;
       const ids = new Set(g.answers.map((a) => a.id + a.at));

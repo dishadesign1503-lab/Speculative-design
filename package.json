@@ -2,7 +2,7 @@
   "name": "the-last-object",
   "version": "1.0.0",
   "private": true,
-  "description": "A speculative design card game: what if something essential disappeared?",
+  "description": "A speculative design card game: what if cameras stopped capturing photographs?",
   "scripts": {
     "start": "node start.js",
     "local": "node server.js"
