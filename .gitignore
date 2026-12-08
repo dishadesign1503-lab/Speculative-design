@@ -1,0 +1,7 @@
+# participant answers and archives stay on the machine running the game
+data/
+# local binaries
+tools/
+node_modules/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2eee6">
+<title>The Last Object</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  html, body { height: 100%; overscroll-behavior: none; }
+  body { touch-action: manipulation; overflow-x: hidden; }
+
+  .screen {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    padding: max(22px, env(safe-area-inset-top)) 24px max(22px, env(safe-area-inset-bottom));
+    opacity: 0; visibility: hidden;
+    transition: opacity .5s var(--ease), visibility 0s linear .5s;
+  }
+  .screen.on { opacity: 1; visibility: visible; transition: opacity .5s var(--ease); }
+
+  /* ------------------------------------------------ landing */
+  #landing { justify-content: space-between; overflow: hidden; }
+  .land-top { display: flex; justify-content: space-between; color: var(--ink-soft); }
+  .land-title {
+    margin: 0;
+    font-weight: 800;
+    font-size: min(19vw, 104px);
+    line-height: .86;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+  }
+  .land-sub {
+    margin: 22px 0 0;
+    max-width: 19ch;
+    font-family: var(--serif); font-style: italic;
+    font-size: min(7.4vw, 34px); line-height: 1.08;
+  }
+  .land-bottom { position: relative; z-index: 2; }
+  .btn {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; min-height: 60px;
+    padding: 0 24px;
+    border: 0; border-radius: 999px;
+    background: var(--ink); color: var(--paper);
+    font-weight: 700; font-size: 15px; letter-spacing: .12em; text-transform: uppercase;
+    cursor: pointer;
+    transition: transform .15s var(--ease), opacity .2s;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn[disabled] { opacity: .25; cursor: default; }
+  .btn .arrow { font-size: 22px; letter-spacing: 0; }
+  .note { min-height: 18px; margin: 12px 0 0; text-align: center; color: var(--ink-soft); font-size: 13px; }
+
+  /* a hand of four cards peeking from the table edge */
+  .hand { position: absolute; left: 50%; bottom: -78px; width: 0; height: 0; pointer-events: none; }
+  .hand i {
+    position: absolute; left: -48px; bottom: 0;
+    width: 96px; height: 150px; border-radius: 12px;
+    background: var(--c); border: 5px solid #fff;
+    transform-origin: 50% 160%;
+  }
+  .hand i:nth-child(1) { transform: rotate(-21deg); }
+  .hand i:nth-child(2) { transform: rotate(-7deg); }
+  .hand i:nth-child(3) { transform: rotate(7deg); }
+  .hand i:nth-child(4) { transform: rotate(21deg); }
+  #landing .land-bottom { margin-bottom: 120px; }
+
+  /* ------------------------------------------------ card */
+  #table { align-items: center; justify-content: center; gap: 28px; }
+  .table-top { position: absolute; top: max(22px, env(safe-area-inset-top)); left: 24px; right: 24px;
+    display: flex; justify-content: space-between; color: var(--ink-soft); }
+
+  .card-wrap {
+    width: min(78vw, 360px, calc(70vh * .64));
+    width: min(78vw, 360px, calc(70dvh * .64));
+    perspective: 1400px;
+    transform: rotate(-1.5deg);
+    transition: transform .6s var(--ease);
+  }
+  .card-wrap.deal { animation: deal .8s var(--ease) both; }
+  @keyframes deal {
+    from { transform: translateY(70vh) rotate(14deg); }
+    to   { transform: translateY(0) rotate(-1.5deg); }
+  }
+  .card-wrap.straight { transform: rotate(0); }
+
+  .card {
+    position: relative;
+    aspect-ratio: .64;
+    container-type: inline-size;
+    transform-style: preserve-3d;
+    transition: transform .9s var(--ease);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .card:focus-visible { outline: 2px solid var(--ink); outline-offset: 8px; border-radius: 22px; }
+  .card.lift { animation: lift .9s var(--ease); }
+  @keyframes lift { 50% { scale: 1.06; } }
+
+  .face {
+    position: absolute; inset: 0;
+    border-radius: 7cqw;
+    background: #fff;
+    padding: 3.6cqw;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    box-shadow: 0 1px 1px rgba(31,30,28,.10), 0 22px 40px -26px rgba(31,30,28,.55);
+  }
+  .face-front { transform: rotateY(180deg); }
+  .panel {
+    position: relative; height: 100%;
+    border-radius: 4.4cqw;
+    overflow: hidden;
+    display: flex; flex-direction: column; align-items: center;
+  }
+
+  /* back of the card */
+  .face-back .panel { background: var(--ink); color: var(--paper); padding: 7cqw 6cqw 6cqw; justify-content: space-between; }
+  .back-top { width: 100%; display: flex; justify-content: space-between; font-size: 2.9cqw; opacity: .7; }
+  .back-title {
+    margin: 0; text-align: center;
+    font-weight: 800; text-transform: uppercase;
+    font-size: 13.4cqw; line-height: .86; letter-spacing: -0.035em;
+  }
+  .back-sub { margin: 3cqw 0 0; text-align: center; font-family: var(--serif); font-style: italic; font-size: 7cqw; line-height: 1; }
+  .tap { display: flex; align-items: center; gap: 2.4cqw; font-size: 3.1cqw; }
+  .tap::before {
+    content: ""; width: 2.4cqw; height: 2.4cqw; border-radius: 50%; background: currentColor;
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { opacity: .2; } }
+
+  .cone { width: 54cqw; height: auto; overflow: visible; }
+  .cone circle, .cone line { fill: none; stroke: currentColor; vector-effect: non-scaling-stroke; }
+  .cone circle { stroke-width: 1; opacity: .55; }
+  .cone circle.me { stroke-width: 2.4; opacity: 1; }
+  .cone line { stroke-width: 1; opacity: .55; }
+  .cone .now { fill: currentColor; stroke: none; opacity: 1; }
+
+  /* the blank sheet hidden on the back until the second flip */
+  .paper-face { position: absolute; inset: 0; border-radius: 7cqw; background: var(--sheet); opacity: 0; }
+  .card.to-paper .paper-face { opacity: 1; }
+
+  /* front of the card */
+  .face-front .panel { background: var(--c); color: var(--on-c); padding: 7cqw 6cqw 6cqw; justify-content: space-between; }
+  .corner { position: absolute; font-weight: 800; font-size: 8cqw; line-height: 1; letter-spacing: -0.02em; }
+  .corner.tl { top: 5cqw; left: 5.5cqw; }
+  .corner.br { bottom: 5cqw; right: 5.5cqw; transform: rotate(180deg); }
+  .side {
+    position: absolute; top: 50%; right: 2.6cqw;
+    font-size: 2.5cqw; opacity: .7;
+    writing-mode: vertical-rl; transform: translateY(-50%);
+  }
+  .front-mid { flex: 1; display: flex; align-items: center; }
+  .front-meta { width: 100%; text-align: center; padding-bottom: 12cqw; }
+  .front-meta .caps { font-size: 3cqw; opacity: .8; }
+  .front-word {
+    margin: 2.5cqw 0 2.5cqw;
+    font-weight: 800; text-transform: uppercase;
+    font-size: 11.6cqw; line-height: .9; letter-spacing: -0.03em;
+  }
+  .front-desc { margin: 0 auto; max-width: 24ch; text-wrap: balance; font-family: var(--serif); font-style: italic; font-size: 6.6cqw; line-height: 1.02; }
+
+  .table-hint { color: var(--ink-soft); min-height: 14px; transition: opacity .4s; }
+
+  /* expanding sheet used for the card → page transition */
+  .sheet-grow { position: fixed; z-index: 20; background: var(--sheet); pointer-events: none; }
+
+  /* ------------------------------------------------ writing page */
+  #page, #done { background: var(--sheet); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #page .inner, #done .inner { width: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; min-height: 100%; }
+  .page-top { display: flex; justify-content: space-between; align-items: center; color: var(--ink-soft); }
+  .tag { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); }
+  .tag::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+
+  .page-q {
+    margin: 38px 0 30px;
+    font-weight: 800; text-transform: uppercase;
+    font-size: min(8.4vw, 40px); line-height: .95; letter-spacing: -0.025em;
+  }
+  .field { display: block; margin: 0 0 26px; }
+  .field .label { display: flex; gap: 10px; font-weight: 500; font-size: 15px; line-height: 1.3; }
+  .field .label b { font-weight: 800; }
+  textarea {
+    display: block; width: 100%;
+    margin-top: 8px; padding: 2px 0 0;
+    border: 0; border-radius: 0; resize: none; outline: none;
+    background:
+      repeating-linear-gradient(to bottom, transparent 0, transparent 39px, var(--rule) 39px, var(--rule) 40px);
+    background-attachment: local;
+    color: var(--ink);
+    font-family: var(--serif); font-size: 25px; line-height: 40px;
+    caret-color: var(--ink);
+  }
+  textarea::placeholder { color: #b9b4aa; font-style: italic; }
+  #f-object { height: 82px; }
+  #f-why { height: 202px; }
+  .page-foot { margin-top: auto; padding-top: 8px; }
+  .count { text-align: right; color: var(--ink-soft); margin: 0 0 12px; font-size: 12px; }
+
+  .rise > * { opacity: 0; transform: translateY(14px); }
+  .on .rise > * { animation: rise .7s var(--ease) forwards; }
+  .on .rise > *:nth-child(2) { animation-delay: .08s; }
+  .on .rise > *:nth-child(3) { animation-delay: .16s; }
+  .on .rise > *:nth-child(4) { animation-delay: .24s; }
+  .on .rise > *:nth-child(5) { animation-delay: .32s; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+
+  /* ------------------------------------------------ done */
+  .done-head {
+    margin: 46px 0 10px;
+    font-weight: 800; text-transform: uppercase;
+    font-size: min(10vw, 48px); line-height: .92; letter-spacing: -0.03em;
+  }
+  .done-sub { margin: 0 0 34px; font-family: var(--serif); font-style: italic; font-size: 24px; }
+  .record { border-top: 2px solid var(--ink); padding-top: 14px; }
+  .record-row { display: flex; justify-content: space-between; color: var(--ink-soft); }
+  .record-object { margin: 18px 0 14px; font-family: var(--serif); font-size: min(11vw, 52px); line-height: .98; overflow-wrap: anywhere; }
+  .record-why { margin: 0; font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .record-label { display: block; margin: 22px 0 8px; color: var(--ink-soft); }
+  .done-foot { margin-top: auto; padding-top: 40px; display: flex; justify-content: space-between; color: var(--ink-soft); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card, .card-wrap, .screen { transition-duration: .01s !important; }
+    .card-wrap.deal, .card.lift, .tap::before, .on .rise > * { animation-duration: .01s !important; animation-delay: 0s !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 1 · LANDING -->
+<section id="landing" class="screen" aria-label="Welcome">
+  <div class="land-top caps"><span>Speculative design</span><span>Four futures</span></div>
+  <div>
+    <h1 class="land-title">The<br>Last<br>Object</h1>
+    <p class="land-sub">Imagine a world without the things you take for granted.</p>
+  </div>
+  <div class="land-bottom">
+    <button class="btn" id="enter"><span>Enter the game</span><span class="arrow" aria-hidden="true">→</span></button>
+    <p class="note" id="enter-note" role="status"></p>
+  </div>
+  <div class="hand" aria-hidden="true">
+    <i class="c-grey"></i><i class="c-blue"></i><i class="c-yellow"></i><i class="c-red"></i>
+  </div>
+</section>
+
+<!-- 2 · THE CARD -->
+<section id="table" class="screen" aria-label="Your card">
+  <div class="table-top caps"><span>The Last Object</span><span id="table-step">Card</span></div>
+  <div class="card-wrap" id="card-wrap">
+    <div class="card" id="card" role="button" tabindex="0" aria-label="Tap to flip the card">
+      <div class="face face-back">
+        <div class="panel">
+          <div class="back-top caps"><span>Speculative</span><span>Design</span></div>
+          <svg class="cone" viewBox="0 0 124 120" aria-hidden="true"></svg>
+          <div>
+            <h2 class="back-title">The<br>Last<br>Object</h2>
+            <p class="back-sub">Flip to discover your future.</p>
+          </div>
+          <div class="tap caps">Tap to flip</div>
+        </div>
+        <div class="paper-face"></div>
+      </div>
+      <div class="face face-front" id="front">
+        <div class="panel">
+          <span class="corner tl" data-num></span>
+          <span class="corner br" data-num></span>
+          <span class="side caps">The last object</span>
+          <div class="front-mid"><svg class="cone" viewBox="0 0 124 120" aria-hidden="true"></svg></div>
+          <div class="front-meta">
+            <span class="caps" data-colour></span>
+            <h2 class="front-word" data-word></h2>
+            <p class="front-desc" data-desc></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="table-hint caps" id="table-hint"></p>
+</section>
+
+<!-- 3 · THE BLANK PAGE -->
+<section id="page" class="screen" aria-label="Write your answer">
+  <div class="inner rise">
+    <div class="page-top caps"><span class="tag" id="page-tag"></span><span>The Last Object</span></div>
+    <h1 class="page-q">What if something essential disappeared from your world?</h1>
+    <label class="field">
+      <span class="label"><b>1.</b><span>What everyday object would disappear in your future?</span></span>
+      <textarea id="f-object" maxlength="200" rows="2" placeholder="The object…" autocomplete="off"></textarea>
+    </label>
+    <label class="field">
+      <span class="label"><b>2.</b><span>Why would its disappearance change everyday life?</span></span>
+      <textarea id="f-why" maxlength="1200" rows="5" placeholder="Because…"></textarea>
+    </label>
+    <div class="page-foot">
+      <button class="btn" id="submit" disabled><span>Submit</span><span class="arrow" aria-hidden="true">→</span></button>
+      <p class="note" id="submit-note" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · RECORDED -->
+<section id="done" class="screen" aria-label="Your answer was recorded">
+  <div class="inner rise">
+    <div class="page-top caps"><span class="tag" id="done-tag"></span><span>The Last Object</span></div>
+    <h1 class="done-head">Your future has been recorded.</h1>
+    <p class="done-sub">Thank you for participating.</p>
+    <div class="record">
+      <div class="record-row caps"><span>The object that disappeared</span><span id="rec-time"></span></div>
+      <p class="record-object" id="rec-object"></p>
+      <span class="record-label caps">Why it changes everyday life</span>
+      <p class="record-why" id="rec-why"></p>
+    </div>
+    <div class="done-foot caps"><span>Speculative design</span><span>One card · One answer</span></div>
+  </div>
+</section>
+
+<script>
+(() => {
+  const FUTURES = {
+    grey:   { colour: "Grey",   num: "01", word: "Probable",   desc: "The future most likely to happen." },
+    blue:   { colour: "Blue",   num: "02", word: "Plausible",  desc: "A future that could realistically happen." },
+    yellow: { colour: "Yellow", num: "03", word: "Possible",   desc: "A future that could happen, even if it seems unusual." },
+    red:    { colour: "Red",    num: "04", word: "Preferable", desc: "A future you might want to live in." },
+  };
+  const KEY = "the-last-object.v1";
+  const $ = (id) => document.getElementById(id);
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------------------------------------------------------- local state
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) {}
+  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (_) {} };
+  let player = null;
+
+  // ---------------------------------------------------------- the futures cone
+  // Probable ⊂ plausible ⊂ possible, all opening from "now";
+  // preferable overlaps probable and plausible.
+  function drawCone(svg, me) {
+    const c = (cls, cx, cy, r) => `<circle class="${cls === me ? "me" : ""}" cx="${cx}" cy="${cy}" r="${r}"/>`;
+    svg.innerHTML =
+      `<line x1="0" y1="60" x2="124" y2="60"/>` +
+      c("yellow", 66, 60, 56) + c("blue", 44, 60, 34) + c("grey", 28, 60, 18) + c("red", 50, 46, 20) +
+      `<circle class="now" cx="10" cy="60" r="2.6"/>`;
+  }
+  document.querySelectorAll(".face-back .cone").forEach((s) => drawCone(s, null));
+
+  function paintCard(cat) {
+    const f = FUTURES[cat];
+    const front = $("front");
+    front.className = "face face-front c-" + cat;
+    front.querySelectorAll("[data-num]").forEach((n) => (n.textContent = f.num));
+    front.querySelector("[data-colour]").textContent = f.colour + " — Future " + f.num;
+    front.querySelector("[data-word]").textContent = f.word;
+    front.querySelector("[data-desc]").textContent = f.desc;
+    drawCone(front.querySelector(".cone"), cat);
+    for (const id of ["page-tag", "done-tag"]) {
+      $(id).className = "tag c-" + cat;
+      $(id).textContent = f.word + " future";
+    }
+  }
+
+  // ---------------------------------------------------------- screens
+  function show(id) {
+    document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id));
+  }
+
+  // ---------------------------------------------------------- network
+  async function post(path, body) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 12000);
+    try {
+      const r = await fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: ctrl.signal,
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw Object.assign(new Error(data.error || "error"), { status: r.status });
+      return data;
+    } finally { clearTimeout(t); }
+  }
+
+  async function join() {
+    const res = await post("/api/join", { id: saved.id, secret: saved.secret, session: saved.session });
+    if (res.secret) {
+      // a brand-new player (first visit, or the presenter started a new session)
+      saved = { id: res.player.id, secret: res.secret, session: res.session, stage: "back", draft: {} };
+      persist();
+    }
+    player = res.player;
+    paintCard(player.category);
+    return player;
+  }
+
+  // ---------------------------------------------------------- landing
+  $("enter").addEventListener("click", async () => {
+    const btn = $("enter");
+    btn.disabled = true;
+    $("enter-note").textContent = "";
+    try {
+      await join();
+      openTable(true);
+    } catch (_) {
+      $("enter-note").textContent = "Couldn’t connect. Check your connection and tap again.";
+    } finally { btn.disabled = false; }
+  });
+
+  // ---------------------------------------------------------- the card
+  const card = $("card");
+  const wrap = $("card-wrap");
+  let busy = false;
+
+  function openTable(deal) {
+    const front = saved.stage === "front";
+    card.style.transition = "none";
+    card.style.transform = front ? "rotateY(180deg)" : "rotateY(0deg)";
+    card.offsetWidth; // apply without animating
+    card.style.transition = "";
+    setHint();
+    show("table");
+    if (deal && !reduced) {
+      wrap.classList.remove("deal"); wrap.offsetWidth; wrap.classList.add("deal");
+    }
+  }
+
+  function setHint() {
+    const front = saved.stage === "front";
+    $("table-hint").textContent = front ? "Tap again to turn the page" : "";
+    $("table-step").textContent = front ? "Your future" : "Card";
+    card.setAttribute("aria-label", front ? "Tap to turn the card over and write" : "Tap to flip the card");
+  }
+
+  function buzz() { if (navigator.vibrate) navigator.vibrate(8); }
+
+  function flip() {
+    if (busy || !player) return;
+    busy = true;
+    buzz();
+    wrap.classList.remove("deal");
+    card.classList.remove("lift"); card.offsetWidth; card.classList.add("lift");
+
+    if (saved.stage !== "front") {
+      // back → front: discover the future
+      card.style.transform = "rotateY(180deg)";
+      saved.stage = "front"; persist();
+      setTimeout(() => { setHint(); busy = false; }, reduced ? 50 : 900);
+    } else {
+      // front → blank sheet: turn the card over, then it becomes the page
+      card.classList.add("to-paper");
+      wrap.classList.add("straight");
+      $("table-hint").style.opacity = 0;
+      card.style.transform = "rotateY(360deg)";
+      setTimeout(growSheet, reduced ? 50 : 900);
+    }
+  }
+  card.addEventListener("click", flip);
+  card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+
+  function growSheet() {
+    const r = card.getBoundingClientRect();
+    const radius = getComputedStyle(card.querySelector(".face")).borderRadius;
+    const sheet = document.createElement("div");
+    sheet.className = "sheet-grow";
+    Object.assign(sheet.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", borderRadius: radius });
+    document.body.appendChild(sheet);
+    card.style.visibility = "hidden";
+
+    const anim = sheet.animate(
+      [
+        { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", borderRadius: radius },
+        { left: "0px", top: "0px", width: innerWidth + "px", height: innerHeight + "px", borderRadius: "0px" },
+      ],
+      { duration: reduced ? 1 : 650, easing: "cubic-bezier(.65,0,.25,1)", fill: "forwards" }
+    );
+    anim.onfinish = () => {
+      saved.stage = "page"; persist();
+      openPage();
+      // reset the table quietly in the background
+      setTimeout(() => {
+        sheet.remove();
+        card.style.visibility = "";
+        card.classList.remove("to-paper", "lift");
+        wrap.classList.remove("straight");
+        $("table-hint").style.opacity = "";
+        busy = false;
+      }, 600);
+    };
+  }
+
+  // ---------------------------------------------------------- the page
+  const fObject = $("f-object");
+  const fWhy = $("f-why");
+
+  function openPage() {
+    const d = saved.draft || {};
+    fObject.value = d.object || "";
+    fWhy.value = d.why || "";
+    updateSubmit();
+    document.getElementById("page").style.transition = "none";
+    show("page");
+    requestAnimationFrame(() => (document.getElementById("page").style.transition = ""));
+  }
+
+  function updateSubmit() { $("submit").disabled = !fObject.value.trim(); }
+
+  let draftTimer;
+  for (const el of [fObject, fWhy]) {
+    el.addEventListener("input", () => {
+      updateSubmit();
+      clearTimeout(draftTimer);
+      draftTimer = setTimeout(() => {
+        saved.draft = { object: fObject.value, why: fWhy.value };
+        persist();
+      }, 250);
+    });
+  }
+  fObject.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); fWhy.focus(); } });
+
+  $("submit").addEventListener("click", async () => {
+    const btn = $("submit");
+    if (btn.disabled) return;
+    btn.disabled = true;
+    $("submit-note").textContent = "Sending…";
+    try {
+      const res = await post("/api/submit", {
+        id: saved.id, secret: saved.secret, session: saved.session,
+        object: fObject.value, why: fWhy.value,
+      });
+      player = res.player;
+      saved.stage = "done"; saved.draft = {}; persist();
+      $("submit-note").textContent = "";
+      openDone();
+    } catch (e) {
+      $("submit-note").textContent = e.status === 403
+        ? "This session has ended. Ask the presenter for the new link."
+        : "Couldn’t send. Check your connection and try again — your text is saved.";
+      updateSubmit();
+    }
+  });
+
+  // ---------------------------------------------------------- recorded
+  function openDone() {
+    const a = player.answer;
+    $("rec-object").textContent = a.object;
+    $("rec-why").textContent = a.why || "—";
+    $("rec-time").textContent = new Date(a.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    show("done");
+  }
+
+  // ---------------------------------------------------------- restore on load
+  (async () => {
+    if (!saved.id) return show("landing");
+    try {
+      await join();
+      if (player.answer) return openDone();
+      if (saved.stage === "page") return openPage();
+      openTable(false);
+    } catch (_) {
+      show("landing");
+      $("enter-note").textContent = "Couldn’t reconnect. Tap to try again.";
+    }
+  })();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# One-click hosting on Render (free): https://render.com → New → Blueprint → pick this repo.
+services:
+  - type: web
+    name: the-last-object
+    runtime: node
+    plan: free
+    buildCommand: "true"
+    startCommand: node server.js
+    envVars:
+      - key: PRESENTER_KEY
+        generateValue: true # find it in Render → Environment; open /presenter?key=<it>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last Object — Live Session</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  body { padding: 40px 48px 32px; min-height: 100vh; display: flex; flex-direction: column; }
+
+  header {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 48px;
+    align-items: end;
+    padding-bottom: 32px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .kicker { color: var(--ink-soft); display: flex; gap: 10px; align-items: center; }
+  .live { width: 8px; height: 8px; border-radius: 50%; background: var(--red); animation: pulse 1.6s ease-in-out infinite; }
+  .live.off { background: var(--rule); animation: none; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  h1 {
+    margin: 14px 0 0;
+    font-weight: 800; text-transform: uppercase;
+    font-size: clamp(48px, 6.4vw, 112px); line-height: .86; letter-spacing: -0.035em;
+  }
+  h1 em { display: block; font-family: var(--serif); font-style: italic; font-weight: 400; text-transform: none; letter-spacing: -0.01em; font-size: .52em; margin-top: 12px; }
+
+  .stats { display: flex; gap: 40px; }
+  .stat .n { font-weight: 800; font-size: clamp(56px, 6vw, 96px); line-height: .8; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .stat .caps { display: block; margin-top: 12px; color: var(--ink-soft); }
+
+  .qr {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    background: none; border: 0; padding: 0; cursor: zoom-in;
+  }
+  .qr-box { background: #fff; padding: 12px; border-radius: 18px; width: 196px; height: 196px; }
+  .qr-box svg { display: block; width: 100%; height: 100%; }
+  .qr-url { font-size: 12px; color: var(--ink-soft); max-width: 220px; overflow-wrap: anywhere; text-align: center; }
+  .warn { color: var(--red); font-size: 12px; max-width: 220px; text-align: center; }
+
+  main {
+    flex: 1;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px; padding-top: 28px;
+  }
+  .col { display: flex; flex-direction: column; min-width: 0; }
+  .col-head {
+    background: var(--c); color: var(--on-c);
+    border-radius: 18px;
+    padding: 18px 20px 18px;
+    display: grid; grid-template-columns: 1fr auto; align-items: end;
+  }
+  .col-head .caps { opacity: .8; grid-column: 1 / -1; display: flex; justify-content: space-between; }
+  .col-head h2 { margin: 26px 0 0; font-weight: 800; font-size: clamp(20px, 2vw, 32px); line-height: .9; text-transform: uppercase; letter-spacing: -0.025em; }
+  .col-head .count { font-weight: 800; font-size: clamp(36px, 3.4vw, 56px); line-height: .8; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .col-head p { grid-column: 1 / -1; margin: 10px 0 0; font-family: var(--serif); font-style: italic; font-size: 17px; line-height: 1.1; }
+
+  .answers { list-style: none; margin: 0; padding: 0; }
+  .answer {
+    padding: 18px 2px 20px;
+    border-bottom: 1px solid var(--rule);
+    animation: enter .7s var(--ease) both;
+  }
+  .answer .obj { margin: 0; font-family: var(--serif); font-size: clamp(24px, 2.1vw, 34px); line-height: 1; overflow-wrap: anywhere; }
+  .answer .obj::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); margin-right: 10px; vertical-align: .18em; }
+  .answer .why { margin: 10px 0 0; font-size: 15px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .answer .t { display: block; margin-top: 10px; color: var(--ink-soft); font-size: 10px; }
+  .empty { padding: 18px 2px; color: var(--ink-soft); font-family: var(--serif); font-style: italic; font-size: 19px; }
+  @keyframes enter { from { opacity: 0; transform: translateY(10px); } }
+
+  footer {
+    margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--rule);
+    display: flex; justify-content: space-between; align-items: center; gap: 20px;
+    color: var(--ink-soft);
+  }
+  footer .actions { display: flex; gap: 18px; align-items: center; }
+  .link { background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; }
+  .link:hover { color: var(--ink); }
+
+  /* full-screen QR for the projector */
+  .zoom {
+    position: fixed; inset: 0; z-index: 10;
+    background: var(--paper);
+    display: none; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+    cursor: zoom-out;
+  }
+  .zoom.on { display: flex; }
+  .zoom .qr-box { width: min(68vh, 80vw); height: min(68vh, 80vw); padding: 24px; border-radius: 32px; }
+  .zoom h2 { margin: 0; font-weight: 800; text-transform: uppercase; letter-spacing: -0.03em; font-size: clamp(32px, 4vw, 64px); line-height: .9; }
+  .zoom .qr-url { font-size: 18px; max-width: none; }
+
+  @media (max-width: 1100px) {
+    body { padding: 24px; }
+    header { grid-template-columns: 1fr; gap: 24px; }
+    main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="kicker caps"><span class="live off" id="live"></span><span id="live-label">Connecting…</span></div>
+      <h1>The Last Object <em>— Live session</em></h1>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n" id="n-total">0</div><span class="caps">Participants</span></div>
+      <div class="stat"><div class="n" id="n-sub">0</div><span class="caps">Answers</span></div>
+    </div>
+    <button class="qr" id="qr" title="Show the QR code full screen">
+      <div class="qr-box" id="qr-box"></div>
+      <span class="qr-url" id="qr-url"></span>
+      <span class="warn" id="qr-warn" hidden>Same Wi-Fi only. Run “npm start” with cloudflared installed for a public link.</span>
+    </button>
+  </header>
+
+  <main id="cols"></main>
+
+  <footer class="caps">
+    <span id="started"></span>
+    <div class="actions">
+      <button class="link caps" id="set-url">Set public URL</button>
+      <button class="link caps" id="reset">New session</button>
+    </div>
+  </footer>
+
+  <div class="zoom" id="zoom" role="dialog" aria-label="QR code">
+    <h2>Scan to enter</h2>
+    <div class="qr-box" id="zoom-box"></div>
+    <span class="qr-url" id="zoom-url"></span>
+  </div>
+
+<script src="vendor/qrcode.js"></script>
+<script>
+(() => {
+  const FUTURES = [
+    ["grey",   "Grey",   "01", "Probable",   "The future most likely to happen."],
+    ["blue",   "Blue",   "02", "Plausible",  "A future that could realistically happen."],
+    ["yellow", "Yellow", "03", "Possible",   "A future that could happen, even if it seems unusual."],
+    ["red",    "Red",    "04", "Preferable", "A future you might want to live in."],
+  ];
+  const $ = (id) => document.getElementById(id);
+  // keep the presenter key (hosted mode) on every request the dashboard makes
+  const key = new URLSearchParams(location.search).get("key");
+  const api = (p) => (key ? p + "?key=" + encodeURIComponent(key) : p);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  // build the four columns once
+  const cols = {};
+  for (const [key, colour, num, word, desc] of FUTURES) {
+    const col = el("section", "col c-" + key);
+    const head = el("div", "col-head");
+    const top = el("div", "caps");
+    top.append(el("span", null, colour), el("span", null, num));
+    const count = el("div", "count", "0");
+    head.append(top, el("h2", null, word), count, el("p", null, desc));
+    const list = el("ul", "answers");
+    col.append(head, list);
+    $("cols").append(col);
+    cols[key] = { count, list, seen: new Set() };
+  }
+
+  let lastUrl = "";
+  function drawQR(url) {
+    if (url === lastUrl) return;
+    lastUrl = url;
+    const qr = qrcode(0, "M");
+    qr.addData(url);
+    qr.make();
+    const svg = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    $("qr-box").innerHTML = svg;
+    $("zoom-box").innerHTML = svg;
+    $("qr-url").textContent = url.replace(/^https?:\/\//, "");
+    $("zoom-url").textContent = url.replace(/^https?:\/\//, "");
+  }
+
+  function render(s) {
+    drawQR(s.publicUrl);
+    $("qr-warn").hidden = s.urlIsPublic;
+    $("n-total").textContent = s.total;
+    $("n-sub").textContent = s.submitted;
+    $("started").textContent = "Session " + s.sessionId + " · started " +
+      new Date(s.startedAt).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+    for (const [key] of FUTURES) {
+      const g = s.groups[key];
+      const c = cols[key];
+      c.count.textContent = g.count;
+      const ids = new Set(g.answers.map((a) => a.id + a.at));
+      // a new session clears the lists
+      if ([...c.seen].some((id) => !ids.has(id))) { c.list.textContent = ""; c.seen.clear(); }
+      for (const a of g.answers) {
+        const k = a.id + a.at;
+        if (c.seen.has(k)) continue;
+        c.seen.add(k);
+        const li = el("li", "answer");
+        li.append(el("p", "obj", a.object));
+        if (a.why) li.append(el("p", "why", a.why));
+        li.append(el("span", "t caps", new Date(a.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })));
+        c.list.prepend(li); // newest first
+      }
+      let empty = c.list.querySelector(".empty");
+      if (!g.answers.length && !empty) c.list.append(el("li", "empty", g.count ? "Writing…" : "Waiting for a card…"));
+      else if (empty) {
+        if (g.answers.length) empty.remove();
+        else empty.textContent = g.count ? "Writing…" : "Waiting for a card…";
+      }
+    }
+  }
+
+  // live stream (EventSource reconnects on its own)
+  const es = new EventSource(api("/api/presenter/stream"));
+  es.onmessage = (e) => {
+    $("live").classList.remove("off");
+    $("live-label").textContent = "Live";
+    render(JSON.parse(e.data));
+  };
+  es.onerror = () => {
+    $("live").classList.add("off");
+    $("live-label").textContent = "Reconnecting…";
+  };
+
+  // QR zoom for the projector
+  $("qr").addEventListener("click", () => $("zoom").classList.add("on"));
+  $("zoom").addEventListener("click", () => $("zoom").classList.remove("on"));
+  addEventListener("keydown", (e) => { if (e.key === "Escape") $("zoom").classList.remove("on"); });
+
+  $("reset").addEventListener("click", async () => {
+    if (!confirm("Start a new session? Current answers are archived in the data folder and the dashboard is cleared.")) return;
+    await fetch(api("/api/presenter/reset"), { method: "POST" });
+  });
+
+  $("set-url").addEventListener("click", async () => {
+    const url = prompt("Public https URL that phones should open (e.g. from a tunnel):", lastUrl.startsWith("https://") ? lastUrl : "https://");
+    if (!url) return;
+    const r = await fetch(api("/api/presenter/url"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: url.trim() }) });
+    const d = await r.json();
+    if (!d.publicUrl) alert("That doesn’t look like an https:// address.");
+  });
+})();
+</script>
+</body>
+</html>
